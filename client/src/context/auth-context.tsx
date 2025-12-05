@@ -1,4 +1,10 @@
-import React, { createContext, useState, useContext, useEffect } from "react";
+import React, {
+  createContext,
+  useState,
+  useContext,
+  useEffect,
+  ReactNode,
+} from "react";
 
 interface User {
   id: string;
@@ -9,7 +15,17 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, role?: "user" | "owner") => Promise<void>;
+  login: (
+    email: string,
+    password: string,
+    role?: "user" | "owner"
+  ) => Promise<void>;
+  register: (
+    username: string,
+    email: string,
+    password: string,
+    role?: "user" | "owner"
+  ) => Promise<void>;
   logout: () => void;
   isLoading: boolean;
   error: string | null;
@@ -17,50 +33,100 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: ReactNode }> = ({
+  children,
+}) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Check for existing session on mount
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
       try {
         const parsedUser = JSON.parse(storedUser);
         setUser(parsedUser);
-      } catch (err) {
-        // Invalid stored user, clear it
+      } catch {
         localStorage.removeItem("user");
       }
     }
   }, []);
 
-  const login = async (email: string, password: string, role: "user" | "owner" = "user") => {
+  const login = async (
+  email: string,
+  password: string,
+  role: "user" | "owner" = "user"
+) => {
+  setIsLoading(true);
+  setError(null);
+  try {
+    const loginUrl =
+      role === "owner"
+        ? "http://localhost:8080/api/auth/login-owner"
+        : "http://localhost:8080/api/auth/login";
+
+    const response = await fetch(loginUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }), // ✅ ONLY send email + password
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || "Login failed");
+    }
+
+    const data = await response.json();
+    const newUser: User = {
+      id: data.id,
+      username: data.username,
+      email: data.email,
+      role: data.role,
+    };
+
+    localStorage.setItem("user", JSON.stringify(newUser));
+    setUser(newUser);
+  } catch (err: any) {
+    setError(err.message || "Failed to login");
+    throw err;
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+  const register = async (
+    username: string,
+    email: string,
+    password: string,
+    role: "user" | "owner" = "user"
+  ) => {
     setIsLoading(true);
     setError(null);
-
     try {
-      // This is a mock implementation for the frontend
-      // In a real app, you would call your API here
-      
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Create a mock user based on provided credentials
+      const response = await fetch("http://localhost:8080/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, password, role }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Registration failed");
+      }
+
+      const data = await response.json();
       const newUser: User = {
-        id: Math.random().toString(36).substring(2, 9),
-        username: email.split('@')[0],
-        email,
-        role
+        id: data.id,
+        username: data.username,
+        email: data.email,
+        role: data.role,
       };
-      
-      // Store user in local storage
+
       localStorage.setItem("user", JSON.stringify(newUser));
       setUser(newUser);
-    } catch (err) {
-      setError("Failed to login. Please check your credentials and try again.");
-      throw new Error("Login failed");
+    } catch (err: any) {
+      setError(err.message || "Failed to register");
+      throw err;
     } finally {
       setIsLoading(false);
     }
@@ -71,18 +137,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
   };
 
-  const value = {
-    user,
-    login,
-    logout,
-    isLoading,
-    error
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider
+      value={{ user, login, register, logout, isLoading, error }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
-export const useAuth = () => {
+export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
   return context;
 };

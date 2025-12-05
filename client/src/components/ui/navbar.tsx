@@ -90,7 +90,7 @@ const Navbar = () => {
         <div className="hidden md:flex items-center space-x-4">
           {!user ? (
             <>
-              <Link href="/user/login">
+              <Link href="/logins">
                 <Button
                   variant="outline"
                   className="btn-animate bg-transparent border border-white text-white hover:bg-white hover:text-dark rounded-full"
@@ -98,7 +98,7 @@ const Navbar = () => {
                   Log In
                 </Button>
               </Link>
-              <Link href="/user/register">
+              <Link href="/register">
                 <Button
                   className="btn-animate bg-secondary hover:bg-secondary-dark text-white rounded-full shadow-md"
                 >

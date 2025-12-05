@@ -43,18 +43,18 @@ const OwnerLogin = () => {
   const onSubmit = async (data: FormValues) => {
     setIsLoggingIn(true);
     try {
-      // This is a simplified example for owner login
-      await login(data.email, data.password, "owner");
+      await login(data.email, data.password, "owner"); // backend login call
+
       toast({
         title: "Login Successful",
         description: "Welcome back to TransportEase Owner Dashboard!",
       });
-      navigate("/"); // Should redirect to owner dashboard in a full implementation
+      navigate("/owner/dashboard"); // Redirect to owner dashboard page after login
     } catch (error) {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: "Invalid email or password. Please try again.",
+        description: (error as Error).message || "Invalid email or password. Please try again.",
       });
     } finally {
       setIsLoggingIn(false);
@@ -65,12 +65,12 @@ const OwnerLogin = () => {
     <>
       <Helmet>
         <title>Owner Login - TransportEase</title>
-        <meta 
-          name="description" 
-          content="Log in to your owner account to manage your vehicles and bookings" 
+        <meta
+          name="description"
+          content="Log in to your owner account to manage your vehicles and bookings"
         />
       </Helmet>
-      
+
       <section className="py-20 mt-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-xl mx-auto">
@@ -78,8 +78,8 @@ const OwnerLogin = () => {
               <h1 className="text-3xl font-poppins font-bold text-gray-900 mb-2">Vehicle Owner Login</h1>
               <p className="text-gray-600">Access your dashboard to manage your vehicles and bookings</p>
             </div>
-            
-            <motion.div 
+
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
@@ -101,7 +101,7 @@ const OwnerLogin = () => {
                       <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>
                     )}
                   </div>
-                  
+
                   <div className="mb-6">
                     <div className="flex justify-between mb-2">
                       <label className="block text-gray-700 font-medium" htmlFor="password">
@@ -122,7 +122,7 @@ const OwnerLogin = () => {
                       <p className="mt-1 text-sm text-red-500">{errors.password.message}</p>
                     )}
                   </div>
-                  
+
                   <div className="flex items-center mb-6">
                     <Checkbox id="rememberMe" {...register("rememberMe")} />
                     <label
@@ -132,7 +132,7 @@ const OwnerLogin = () => {
                       Remember me
                     </label>
                   </div>
-                  
+
                   <Button
                     type="submit"
                     disabled={isLoggingIn}
@@ -141,7 +141,7 @@ const OwnerLogin = () => {
                     {isLoggingIn ? "Logging in..." : "Log In as Owner"}
                   </Button>
                 </form>
-                
+
                 <div className="mt-6 text-center">
                   <p className="text-gray-600">
                     Don't have an owner account?{" "}
@@ -152,7 +152,7 @@ const OwnerLogin = () => {
                     </Link>
                   </p>
                 </div>
-                
+
                 <div className="mt-6 text-center border-t border-gray-300 pt-6">
                   <p className="text-gray-600">
                     Looking to book a vehicle?{" "}

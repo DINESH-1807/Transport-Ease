@@ -52,7 +52,7 @@ const CtaSection = () => {
             className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6"
             variants={itemVariants}
           >
-            <Link href="/user/register">
+            <Link href="/register">
               <Button
                 className="btn-animate bg-white text-primary px-8 py-4 rounded-lg font-medium hover:bg-gray-100 transition-colors duration-300 shadow-md w-full sm:w-auto"
               >

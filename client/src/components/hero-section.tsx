@@ -12,7 +12,7 @@ const HeroSection = () => {
       className="parallax h-screen flex items-center justify-center bg-cover bg-center relative"
       style={{
         backgroundImage:
-          "url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1920&h=1080')",
+          "url('https://cdn.pixabay.com/photo/2017/02/15/17/57/bus-2069419_1280.jpg')",
         paddingTop: "70px",
       }}
     >
